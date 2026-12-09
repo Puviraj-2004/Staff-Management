@@ -1,8 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Strict 3-Color Inspire Associates Brand System */
+  --brand-deep: #1b2a80;
+  --brand-primary: #0058cc;
+  --brand-sky: #00a6f2;
+  --brand-silver: #94a3b8;
+  --background: #edf2f9;
+  --foreground: #0f172a;
+  --target-size: 24px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
 }
 
 @theme inline {
@@ -12,15 +24,233 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+  scrollbar-gutter: stable;
+}
+
+/* Ambient 3-color Apple Lock-Screen Light Field so frosted glass refracts brand light */
+body {
+  background-color: #edf2f9;
+  background-image: radial-gradient(
+      circle at 12% 8%,
+      rgb(27 42 128 / 0.10) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 88% 18%,
+      rgb(0 166 242 / 0.12) 0%,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 50% 92%,
+      rgb(0 88 204 / 0.08) 0%,
+      transparent 50%
+    );
+  background-attachment: fixed;
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+:where(a, code) {
+  overflow-wrap: anywhere;
+}
+
+:where(
+    button,
+    select,
+    textarea,
+    input:not([type="checkbox"], [type="radio"]),
+    [role="button"]
+  ) {
+  min-block-size: var(--target-size);
+}
+
+input:not([type="checkbox"], [type="radio"]),
+select,
+textarea {
+  font-size: max(1rem, 0.9375rem);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Apple Lock-Pad Frosted Liquid Glass Surfaces */
+.glass-card {
+  background: rgb(255 255 255 / 0.72);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.88);
+  box-shadow: 0 10px 30px rgb(20 42 110 / 0.06),
+    inset 0 1px 0 rgb(255 255 255 / 0.95);
+}
+
+.glass-subtle {
+  background: rgb(255 255 255 / 0.52);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgb(255 255 255 / 0.78);
+}
+
+.glass-dock {
+  background: rgb(255 255 255 / 0.68);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid rgb(255 255 255 / 0.92);
+  box-shadow: 0 14px 40px rgb(27 42 128 / 0.14),
+    0 2px 8px rgb(0 88 204 / 0.06),
+    inset 0 1px 0 rgb(255 255 255 / 0.98);
+}
+
+/* Inspire 3-Color Brand Gradient Action Button & Active Capsule */
+.brand-btn {
+  background: linear-gradient(135deg, #1b2a80 0%, #0058cc 55%, #00a6f2 100%);
+  color: #ffffff;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  box-shadow: 0 6px 18px rgb(0 88 204 / 0.26),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.brand-btn:hover:not(:disabled) {
+  box-shadow: 0 8px 24px rgb(0 88 204 / 0.34),
+    inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+
+.brand-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.brand-pill-soft {
+  background: rgb(0 88 204 / 0.08);
+  color: #1b2a80;
+  border: 1px solid rgb(0 166 242 / 0.24);
+}
+
+@media (forced-colors: active) {
+  .glass-card,
+  .glass-subtle,
+  .glass-dock {
+    border: 1px solid CanvasText;
+  }
+  .brand-btn {
+    border: 1px solid ButtonText;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Smooth Top-Layer Modal Dialog Open & Close Animations */
+dialog {
+  opacity: 0;
+  background: rgb(255 255 255 / 0.86);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog {
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+}
+
+dialog::backdrop {
+  background-color: rgb(15 23 42 / 0);
+  backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(10px) scale(0.96);
+    }
+  }
+}
+
+dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgb(15 23 42 / 0.38);
+  backdrop-filter: blur(6px);
+
+  @starting-style {
+    background-color: rgb(15 23 42 / 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog,
+  dialog::backdrop {
+    transition-duration: 0.08s;
+  }
+}
+
+/* Smooth Collapsible Card / Drawer Accordion Helper */
+.collapse-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.26s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s ease-out;
+}
+
+.collapse-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.collapse-inner {
+  overflow: clip;
+  min-block-size: 0;
+}
+
+/* Safe-area Floating Bottom Dock wrapper for Staff Mobile PWA */
+.pwa-dock-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+}
+
+/* Accessible keyboard-scrollable responsive table container */
+.table-region {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  overscroll-behavior: contain;
 }
