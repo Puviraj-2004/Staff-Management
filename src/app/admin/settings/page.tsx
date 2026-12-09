@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Clock,
   Coffee,
-  Database,
   Loader2,
   Mail,
   Plus,
@@ -28,12 +27,10 @@ export default function AdminMasterSettingsPage() {
   const [newBreakMins, setNewBreakMins] = useState(15);
 
   const [testRecipient, setTestRecipient] = useState("");
-  const [newDbUrl, setNewDbUrl] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testingMail, setTestingMail] = useState(false);
-  const [updatingDb, setUpdatingDb] = useState(false);
   const [banner, setBanner] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [pendingRemoveIp, setPendingRemoveIp] = useState<string | null>(null);
   const [pendingRemoveBreakCode, setPendingRemoveBreakCode] = useState<string | null>(null);
@@ -166,28 +163,6 @@ export default function AdminMasterSettingsPage() {
     }
   }
 
-  async function handleUpdateDbUrl() {
-    if (!newDbUrl.trim()) return;
-    setUpdatingDb(true);
-    setBanner(null);
-    try {
-      const res = await fetch("/api/admin/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "UPDATE_DB_URL", newDatabaseUrl: newDbUrl }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setBanner({ type: "error", text: data.error || "Failed to update database URL" });
-      } else {
-        setBanner({ type: "success", text: data.message });
-        setNewDbUrl("");
-      }
-    } finally {
-      setUpdatingDb(false);
-    }
-  }
-
   if (loading || !config) {
     return (
       <div className="flex items-center gap-2 text-slate-600 text-sm p-8">
@@ -203,8 +178,8 @@ export default function AdminMasterSettingsPage() {
     <div className="max-w-5xl space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Master Settings Panel (Zero .env)
+          <h1 className="text-2xl font-bold text-[#1b2a80] tracking-tight">
+            Master Settings
           </h1>
           <p className="text-sm text-slate-600">
             Modify Office Wi-Fi IPs, Shift & Break rules, Leave Policies, and SMTP Email anytime —
@@ -833,33 +808,6 @@ export default function AdminMasterSettingsPage() {
           </button>
         </div>
       </form>
-
-      {/* Optional Local Neon DB Connection Switcher */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3 shadow-2xs">
-        <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-          <Database className="w-4 h-4 text-slate-600" />
-          Update Local Neon PostgreSQL Connection URL (Optional)
-        </div>
-        <div className="flex flex-col sm:flex-row gap-2">
-          <input
-            aria-label="New Neon PostgreSQL URL"
-            type="url"
-            spellCheck={false}
-            placeholder="postgresql://..."
-            value={newDbUrl}
-            onChange={(e) => setNewDbUrl(e.target.value)}
-            className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm flex-1 font-mono"
-          />
-          <button
-            type="button"
-            disabled={updatingDb || !newDbUrl.trim()}
-            onClick={handleUpdateDbUrl}
-            className="rounded-xl border border-slate-300 bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200 disabled:opacity-50"
-          >
-            {updatingDb ? "Verifying..." : "Verify & Switch DB"}
-          </button>
-        </div>
-      </section>
 
       <ConfirmDialog
         open={pendingRemoveIp !== null}

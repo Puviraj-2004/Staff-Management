@@ -128,7 +128,7 @@ export default function SetupWizardPage() {
               <BrandLogo size={46} />
               <div>
                 <div className="text-sm font-bold text-[#1b2a80]">Inspire Associates</div>
-                <div className="text-[11px] font-medium text-slate-500">Zero .env Bootstrap</div>
+                <div className="text-[11px] font-medium text-slate-500">Workspace Setup</div>
               </div>
             </div>
             <span className="brand-pill-soft px-3 py-1 rounded-full text-[11px] font-semibold">

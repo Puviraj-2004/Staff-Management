@@ -22,6 +22,8 @@ const CATEGORIES = [
   "BREAK",
   "TASK",
   "LEAVE",
+  "WFH",
+  "HOLIDAY",
   "ASSET",
   "STAFF",
   "SETTINGS",

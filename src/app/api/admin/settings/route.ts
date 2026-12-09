@@ -4,7 +4,6 @@ import { getAppConfig, saveAppConfig, type AppConfig } from "@/lib/settings";
 import { getRequestIp } from "@/lib/ip";
 import { logAudit } from "@/lib/audit";
 import { sendSystemEmail } from "@/lib/mail";
-import { ensureDatabaseSchema, saveLocalDatabaseUrl } from "@/db/bootstrap";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -84,12 +83,10 @@ export async function POST(req: Request) {
   if (!user || user.role !== "ADMIN") {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const clientIp = await getRequestIp();
 
   const body = (await req.json()) as {
-    action: "TEST_EMAIL" | "UPDATE_DB_URL";
+    action: "TEST_EMAIL";
     testRecipient?: string;
-    newDatabaseUrl?: string;
   };
 
   if (body.action === "TEST_EMAIL") {
@@ -98,10 +95,7 @@ export async function POST(req: Request) {
       to,
       subject: "SMTP Test — Inspire Associates Management",
       text: `Success! Your SMTP configuration in Inspire Associates Management is working properly.`,
-      html: `<div style="font-family:sans-serif;padding:20px;border:1px solid #e2e8f0;border-radius:10px;">
-        <h3 style="margin-top:0;color:#059669;">SMTP Connection Verified</h3>
-        <p>Your Admin Panel email settings for <strong>Inspire Associates Management</strong> are working properly.</p>
-      </div>`,
+      html: `<div dir="ltr">Success! Your SMTP configuration in Inspire Associates Management is working properly.</div>`,
       actorUserId: user.id,
       contextLabel: "Admin SMTP Test",
     });
@@ -109,29 +103,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: res.error || "Test email failed" }, { status: 400 });
     }
     return NextResponse.json({ ok: true, message: `Test email sent to ${to}` });
-  }
-
-  if (body.action === "UPDATE_DB_URL") {
-    if (!body.newDatabaseUrl?.trim()) {
-      return NextResponse.json({ error: "Database URL is required." }, { status: 400 });
-    }
-    await ensureDatabaseSchema(body.newDatabaseUrl.trim());
-    const saved = saveLocalDatabaseUrl(body.newDatabaseUrl.trim());
-    await logAudit({
-      actorUserId: user.id,
-      category: "SETTINGS",
-      severity: "CRITICAL",
-      actionTitle: "Database Connection URL Updated",
-      message: `Admin "${user.name}" updated the local Neon PostgreSQL connection string.`,
-      ipAddress: clientIp,
-    });
-    return NextResponse.json({
-      ok: true,
-      savedLocally: saved,
-      message: saved
-        ? "Neon PostgreSQL connection updated and schema verified!"
-        : "Schema verified! Note: On cloud read-only hosting, update DATABASE_URL in Vercel Integration.",
-    });
   }
 
   return NextResponse.json({ error: "Unknown action" }, { status: 400 });
