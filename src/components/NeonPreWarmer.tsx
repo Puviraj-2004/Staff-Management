@@ -8,10 +8,6 @@ import { useEffect } from "react";
  */
 export function NeonPreWarmer() {
   useEffect(() => {
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
-
     try {
       const last = Number(sessionStorage.getItem("inspire_neon_warm_ts") || "0");
       if (Date.now() - last > 15 * 60 * 1000) {
