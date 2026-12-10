@@ -103,10 +103,24 @@ export async function POST(req: Request) {
         );
       }
 
-      const existingAll = await db.select({ id: users.id }).from(users);
-      const nextNum = existingAll.length + 1;
-      const finalCode =
-        staffCode?.trim() || `IAM-${String(nextNum).padStart(3, "0")}`;
+      const existingAll = await db
+        .select({ id: users.id, staffCode: users.staffCode })
+        .from(users);
+      const usedCodes = new Set(existingAll.map((u) => u.staffCode.toUpperCase()));
+      let nextNum =
+        existingAll.reduce((max, u) => {
+          const match = u.staffCode.match(/(\d+)$/);
+          const codeNum = match ? Number(match[1]) : 0;
+          return Math.max(max, u.id, codeNum);
+        }, 0) + 1;
+
+      let generatedCode = `IAM-${String(nextNum).padStart(3, "0")}`;
+      while (usedCodes.has(generatedCode)) {
+        nextNum += 1;
+        generatedCode = `IAM-${String(nextNum).padStart(3, "0")}`;
+      }
+
+      const finalCode = staffCode?.trim().toUpperCase() || generatedCode;
 
       const passwordHash = await bcrypt.hash(password, 10);
       const config = await getAppConfig();

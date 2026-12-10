@@ -71,10 +71,30 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Project Name is required." }, { status: 400 });
       }
 
-      const existing = await db.select({ id: projects.id }).from(projects);
-      const finalCode =
-        code?.trim().toUpperCase() ||
-        `PRJ-${String(existing.length + 1).padStart(3, "0")}`;
+      const existing = await db
+        .select({ id: projects.id, code: projects.code })
+        .from(projects);
+      const usedCodes = new Set(existing.map((p) => p.code.toUpperCase()));
+      let nextNum =
+        existing.reduce((max, p) => {
+          const match = p.code.match(/(\d+)$/);
+          const codeNum = match ? Number(match[1]) : 0;
+          return Math.max(max, p.id, codeNum);
+        }, 0) + 1;
+
+      let generatedCode = `PRJ-${String(nextNum).padStart(3, "0")}`;
+      while (usedCodes.has(generatedCode)) {
+        nextNum += 1;
+        generatedCode = `PRJ-${String(nextNum).padStart(3, "0")}`;
+      }
+
+      const finalCode = code?.trim().toUpperCase() || generatedCode;
+      if (usedCodes.has(finalCode)) {
+        return NextResponse.json(
+          { error: `Project code "${finalCode}" already exists.` },
+          { status: 400 }
+        );
+      }
 
       const cleanIds = sanitizeStaffIds(assignedStaffIds);
 

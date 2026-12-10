@@ -110,6 +110,7 @@ export default function AdminProjectsAndKanbanPage() {
   const [projName, setProjName] = useState("");
   const [projClient, setProjClient] = useState("");
   const [projAssignedIds, setProjAssignedIds] = useState<number[]>([]);
+  const [projError, setProjError] = useState("");
 
   // Inline Edit Team Mapping for Existing Project
   const [editingTeamProjectId, setEditingTeamProjectId] = useState<number | null>(null);
@@ -219,6 +220,7 @@ export default function AdminProjectsAndKanbanPage() {
     e.preventDefault();
     if (!projName.trim()) return;
     await runLocked("CREATE_PROJECT", async () => {
+      setProjError("");
       const res = await fetch("/api/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -229,12 +231,15 @@ export default function AdminProjectsAndKanbanPage() {
           assignedStaffIds: projAssignedIds,
         }),
       });
-      if (res.ok) {
-        setProjName("");
-        setProjClient("");
-        setProjAssignedIds([]);
-        await loadData();
+      const data = await res.json();
+      if (!res.ok) {
+        setProjError(data.error || "Failed to create project.");
+        return;
       }
+      setProjName("");
+      setProjClient("");
+      setProjAssignedIds([]);
+      await loadData();
     });
   }
 
@@ -878,6 +883,15 @@ export default function AdminProjectsAndKanbanPage() {
             <div className="text-xs font-bold uppercase tracking-wider text-[#1b2a80]">
               Create New Running Project
             </div>
+
+            {projError && (
+              <div
+                role="alert"
+                className="rounded-xl bg-white/90 border-l-4 border-l-[#1b2a80] px-3 py-2 text-xs font-medium text-[#1b2a80]"
+              >
+                {projError}
+              </div>
+            )}
 
             <div className="flex flex-col sm:flex-row gap-2">
               <input

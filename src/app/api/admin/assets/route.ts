@@ -73,10 +73,25 @@ export async function POST(req: Request) {
         );
       }
 
-      const existing = await db.select({ id: officeAssets.id }).from(officeAssets);
-      const code =
-        assetCode?.trim() ||
-        `AST-${category.slice(0, 3).toUpperCase()}-${String(existing.length + 1).padStart(3, "0")}`;
+      const existing = await db
+        .select({ id: officeAssets.id, assetCode: officeAssets.assetCode })
+        .from(officeAssets);
+      const usedCodes = new Set(existing.map((a) => a.assetCode.toUpperCase()));
+      const catPrefix = category.trim().slice(0, 3).toUpperCase() || "GEN";
+      let nextNum =
+        existing.reduce((max, a) => {
+          const match = a.assetCode.match(/(\d+)$/);
+          const codeNum = match ? Number(match[1]) : 0;
+          return Math.max(max, a.id, codeNum);
+        }, 0) + 1;
+
+      let generatedCode = `AST-${catPrefix}-${String(nextNum).padStart(3, "0")}`;
+      while (usedCodes.has(generatedCode)) {
+        nextNum += 1;
+        generatedCode = `AST-${catPrefix}-${String(nextNum).padStart(3, "0")}`;
+      }
+
+      const code = assetCode?.trim().toUpperCase() || generatedCode;
 
       const [created] = await db
         .insert(officeAssets)
